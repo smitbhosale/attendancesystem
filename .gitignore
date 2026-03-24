@@ -17,3 +17,10 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Frontend (React/Vite build artifacts and dependencies)
+frontend/node_modules/
+frontend/dist/
+frontend/*.log
+frontend/build.bat
+frontend/deploy.bat
