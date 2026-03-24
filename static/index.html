@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Defaulter Alert System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Login Section -->
+        <section id="login-section" class="view active">
+            <div class="login-container glass-panel">
+                <div class="logo">
+                    <div class="icon-pulse"></div>
+                    <h1>ADAS</h1>
+                </div>
+                <h2>Welcome Back</h2>
+                <p class="subtitle">Log in to manage attendance effectively.</p>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required placeholder="name@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+                    </div>
+                    <div id="login-error" class="error-msg"></div>
+                    <button type="submit" class="btn-primary">Sign In</button>
+                    <p class="hint">Use <strong>admin/admin</strong> or <strong>faculty/faculty</strong></p>
+                </form>
+            </div>
+            <div class="bg-shape shape1"></div>
+            <div class="bg-shape shape2"></div>
+        </section>
+
+        <!-- Main Dashboard Layout -->
+        <section id="main-section" class="view hidden">
+            <nav class="sidebar glass-panel">
+                <div class="brand">
+                    <h2>ADAS</h2>
+                    <span id="user-role-badge" class="badge">Admin</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#" data-target="dashboard" class="active"><i class="icon">📊</i> Dashboard</a></li>
+                    <li><a href="#" data-target="students"><i class="icon">🧑‍🎓</i> Students</a></li>
+                    <li><a href="#" data-target="fees"><i class="icon">💰</i> Fees Panel</a></li>
+                    <li><a href="#" data-target="attendance"><i class="icon">✅</i> Attendance</a></li>
+                    <li><a href="#" data-target="assignments"><i class="icon">📝</i> Assignments</a></li>
+                    <li><a href="#" data-target="defaulters"><i class="icon">⚠️</i> Defaulters Alerts</a></li>
+                </ul>
+                <div class="user-block">
+                    <div class="avatar">👨‍💼</div>
+                    <div class="user-info">
+                        <strong id="display-username">Admin User</strong>
+                        <a href="#" id="logout-btn">Log out</a>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="content">
+                <!-- Dashboard View -->
+                <div id="view-dashboard" class="sub-view active-view">
+                    <header class="page-header">
+                        <h2>Overview Dashboard</h2>
+                        <div class="date-display" id="current-date"></div>
+                    </header>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card glass-panel">
+                            <h3>Total Students</h3>
+                            <div class="value" id="stat-total-students">--</div>
+                        </div>
+                        <div class="stat-card glass-panel alert-card">
+                            <h3>Total Defaulters</h3>
+                            <div class="value" id="stat-total-defaulters">--</div>
+                            <div class="stat-subtitle">Below <span id="stat-threshold">75</span>% class attendance</div>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <h3>Avg Class Attendance</h3>
+                            <div class="value" id="stat-avg-attendance">--%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-recent glass-panel mt-4">
+                        <div class="section-header">
+                            <h3>Quick Actions</h3>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-secondary" onclick="app.navigate('attendance')">Mark Today's Attendance</button>
+                            <button class="btn-secondary" onclick="app.navigate('defaulters')">View Defaulters List</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Students View -->
+                <div id="view-students" class="sub-view hidden">
+                    <header class="page-header">
+                        <h2>Student Management</h2>
+                        <button class="btn-primary" id="btn-add-student">+ Add Student</button>
+                    </header>
+                    
+                    <div class="table-container glass-panel">
+                        <table id="students-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Branch</th>
+                                    <th>Year</th>
+                                    <th>Section</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Fees View -->
+                <div id="view-fees" class="sub-view hidden">
+                    <header class="page-header">
+                        <h2>Fees Management</h2>
+                        <div class="date-display">Total Institutional Fees: ₹80,000 | Min. 30% Required: ₹24,000</div>
+                    </header>
+                    
+                    <div class="table-container glass-panel">
+                        <table id="fees-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Fees Paid (₹)</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Attendance View -->
+                <div id="view-attendance" class="sub-view hidden">
+                    <header class="page-header">
+                        <h2>Mark Attendance</h2>
+                        <div class="attendance-controls">
+                            <input type="date" id="attendance-date" class="input-control">
+                            <input type="text" id="attendance-subject" class="input-control" placeholder="Subject Name e.g. Data Structures" required>
+                            <button class="btn-primary" id="btn-fetch-attendance">Start Session / Fetch</button>
+                        </div>
+                    </header>
+                    
+                    <div id="attendance-editor" class="glass-panel hidden">
+                        <div class="toolbar spread mt-4">
+                            <h3>Class Roster</h3>
+                            <button class="btn-outline" id="btn-mark-all-present">Mark All Present</button>
+                        </div>
+                        <table id="attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Current Status</th>
+                                    <th>Toggle Present/Absent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                        <div class="form-actions" style="padding: 1rem; border-top: 1px solid var(--glass-border);">
+                            <button class="btn-primary" style="width:100%" id="btn-save-attendance">💾 Save Attendance Records</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assignments View -->
+                <div id="view-assignments" class="sub-view hidden">
+                    <header class="page-header">
+                        <h2>Assignment Tracking</h2>
+                        <div class="attendance-controls">
+                            <input type="text" id="assignment-title" class="input-control" placeholder="Assignment Title (e.g. Unit 1)" required>
+                            <input type="text" id="assignment-subject" class="input-control" placeholder="Subject Name" required>
+                            <button class="btn-primary" id="btn-fetch-assignments">Start Tracking</button>
+                        </div>
+                    </header>
+                    
+                    <div id="assignment-editor" class="glass-panel hidden">
+                        <div class="toolbar spread mt-4">
+                            <h3>Submission Roster</h3>
+                            <button class="btn-outline" id="btn-mark-all-submitted">Mark All Submitted</button>
+                        </div>
+                        <table id="assignments-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Current Status</th>
+                                    <th>Toggle Status</th>
+                                    <th>Send Alert</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                        <div class="form-actions" style="padding: 1rem; border-top: 1px solid var(--glass-border);">
+                            <button class="btn-primary" style="width:100%" id="btn-save-assignments">💾 Save Assignment Records</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Defaulters View -->
+                <div id="view-defaulters" class="sub-view hidden">
+                    <header class="page-header">
+                        <h2>Defaulter Alert Module</h2>
+                        <div class="threshold-control" style="display:flex; gap:10px; align-items:center;">
+                            <label style="color:var(--text-secondary)">Alert Threshold (%):</label>
+                            <input type="number" id="defaulter-threshold" value="75" min="1" max="100" class="input-control w-small">
+                            <button class="btn-secondary" id="btn-check-defaulters">Analyze</button>
+                        </div>
+                    </header>
+                    
+                    <div class="table-container glass-panel">
+                        <div class="toolbar spread">
+                            <h3>System Generated Alerts</h3>
+                            <button class="btn-outline text-danger" id="btn-send-alerts"><i class="icon">🔔</i> Send SMS/Email Warnings</button>
+                        </div>
+                        <table id="defaulters-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Attendance %</th>
+                                    <th>Branch/Sec</th>
+                                    <th>Warning Level</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <!-- Modal for Add/Edit Student -->
+        <div id="student-modal" class="modal hidden">
+            <div class="modal-content glass-panel">
+                <span class="close-modal">&times;</span>
+                <h2 id="modal-title">Add Student</h2>
+                <form id="student-form">
+                    <input type="hidden" id="student-id">
+                    <div class="input-group">
+                        <label>Student Full Name</label>
+                        <input type="text" id="student-name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Student Email Address</label>
+                        <input type="email" id="student-email" required placeholder="example@college.edu">
+                    </div>
+                    <div class="input-group">
+                        <label>Roll Number (Unique)</label>
+                        <input type="text" id="student-roll" required>
+                    </div>
+                    <div class="row">
+                        <div class="input-group">
+                            <label>Branch / Dept</label>
+                            <input type="text" id="student-branch" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Year of Study</label>
+                            <input type="text" id="student-year" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Section</label>
+                            <input type="text" id="student-section" required>
+                        </div>
+                    </div>
+                    <div class="form-actions mt-4">
+                        <button type="submit" class="btn-primary" style="width:100%">Save Student Record</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container"></div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
